@@ -1,7 +1,7 @@
 {
   "name": "interactive-slide",
-  "version": "0.1.2",
-  "description": "Turn a finished talk into a single-file interactive HTML slide deck with two semantic accent colors and playable figures.",
+  "version": "0.2.0",
+  "description": "Plan a talk and turn its materials into interactive HTML slides for presentation and sharing.",
   "author": {
     "name": "Ryuya Hora",
     "url": "https://github.com/hora-algebra"

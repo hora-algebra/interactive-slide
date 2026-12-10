@@ -14,7 +14,7 @@
   color-scheme:light dark;
   /* Paper and ink. */
   --bg:#fbfaf7;--fg:#22252b;--muted:#6b7079;--line:#d9d6ce;--panel:#f1efe9;
-  /* Exactly two accent colors. Give them SEMANTIC aliases per deck (e.g. --play / --analyze)
+  /* Two default accent colors for a central contrast. Give them semantic aliases (e.g. --play / --analyze)
      and use only those aliases in slides, formulas and figures. */
   --a:#1f5bb5;--a-soft:#e1eaf8;   /* blue   */
   --b:#c86a28;--b-soft:#fbe9dc;   /* orange */
@@ -41,7 +41,7 @@ a{color:inherit;text-decoration-thickness:.06em;text-underline-offset:.18em}
 .slide{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;touch-action:pan-y;--u:calc(var(--u0)*var(--fit));font-size:max(1rem,calc(var(--u)*2.1))}
 .slide[hidden]{display:none}
 .slide-inner{width:min(100%,calc(var(--u0)*120));min-height:100%;margin:0 auto;
-  padding:max(2.6rem,calc(var(--u0)*4.2)) max(1.35rem,calc(var(--u0)*3)) max(2rem,calc(var(--u0)*3 + env(safe-area-inset-bottom)));
+  padding:max(3.5rem,calc(var(--u0)*5.3)) max(1.35rem,calc(var(--u0)*3)) max(2rem,calc(var(--u0)*3 + env(safe-area-inset-bottom)));
   display:flex;flex-direction:column;justify-content:center;gap:max(.5rem,calc(var(--u)*1.2))}
 .slide-inner.top{justify-content:flex-start}
 .eyebrow{margin:0;font-size:max(.78rem,calc(var(--u)*1.5));letter-spacing:.06em;color:var(--muted)}
@@ -77,29 +77,30 @@ ul,ol{margin:0;padding-left:1.3em}li{margin:.15em 0}
 /* Optional two-step reveal (question → answer). Use sparingly. */
 .slide[data-steps][data-step="1"] .s2{visibility:hidden}
 
-/* ---- navigation: top dots (one dot per slide, grouped by section) + place label ----
-   Three-column grid (section | dots | n / N): the dot row sits at the centre of the screen and never moves
-   when the section name or the page number changes. qa-deck.cjs checks this (nav-stable). */
-.dots{position:fixed;z-index:30;top:0;left:0;right:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:max(.2rem,calc(var(--u0)*.5));
+/* Balanced columns keep the dots in place as the section and count change. */
+.dots{position:fixed;z-index:30;top:0;left:0;right:0;display:grid;
+  font: max(.68rem,calc(var(--u0)*1.25)) var(--mono);
+  --count-width:calc(var(--count-columns,7) * 1ch);
+  --nav-side:calc(5.9rem + var(--count-width));
+  grid-template-columns:minmax(var(--nav-side),1fr) minmax(0,max-content) minmax(var(--nav-side),1fr);align-items:center;gap:max(.2rem,calc(var(--u0)*.5));
   padding:max(.45rem,calc(var(--u0)*.9)) max(.9rem,calc(var(--u0)*2)) 0;pointer-events:none}
-.dots .place{font-size:max(.68rem,calc(var(--u0)*1.25));color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;grid-column:1;justify-self:start;pointer-events:auto}
-.dots .row{grid-column:2;justify-self:center;display:flex;align-items:center;gap:max(.55rem,calc(var(--u0)*1.1));justify-content:center;pointer-events:auto}
-.dots .group{display:flex;gap:max(.18rem,calc(var(--u0)*.36))}
-.dots a{display:block;width:max(.42rem,calc(var(--u0)*.8));height:max(.42rem,calc(var(--u0)*.8));border-radius:50%;background:var(--line);text-decoration:none;
+.dots .place{font-family:var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;grid-column:1;justify-self:start}
+.dots .row{grid-column:2;min-width:0;display:flex;align-items:center;gap:max(.55rem,calc(var(--u0)*1.1));justify-content:safe center;overflow-x:auto;scrollbar-width:none;padding:.35rem;pointer-events:auto}
+.dots .group{display:flex;flex:none;gap:max(.18rem,calc(var(--u0)*.36))}
+.dots a{display:block;width:max(.5rem,calc(var(--u0)*.8));height:max(.5rem,calc(var(--u0)*.8));border-radius:50%;background:var(--line);text-decoration:none;
   transition:transform .15s ease,background .15s ease}
 .dots a:hover{transform:scale(1.4)}
 .dots a[aria-current="page"]{background:var(--fg);transform:scale(1.35)}
-.dots .count{white-space:nowrap;font-family:var(--mono);font-size:max(.68rem,calc(var(--u0)*1.25));color:var(--muted);font-variant-numeric:tabular-nums;grid-column:3;justify-self:end;pointer-events:auto}
-/* Invisible edge zones: click near the left/right edge to move. */
-.edge{position:fixed;z-index:20;top:0;bottom:0;width:max(20px,3vw);border:0;background:transparent;padding:0;cursor:pointer}
-.edge.prev{left:0}.edge.next{right:0}
+.dots .controls{grid-column:3;justify-self:end;display:flex;align-items:center;gap:.2rem}
+.dots .count{min-width:var(--count-width);white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums;text-align:center}
+.dots .turn{flex:none;inline-size:2.75rem;block-size:2.75rem;padding:0;border:1px solid var(--line);border-radius:.35rem;background:var(--bg);font-size:1.35rem;line-height:1;pointer-events:auto}
+.dots .turn[aria-disabled="true"]{opacity:.55;cursor:default}
 /* Optional QR (inline SVG). .qr on a slide, .qr-corner fixed on every slide. */
 .qr svg{width:clamp(72px,14vh,140px);height:auto;background:#fff;padding:4px;border:1px solid var(--line)}
 .qr-corner{position:fixed;z-index:25;right:max(.6rem,calc(var(--u0)*1.4));bottom:max(.6rem,calc(var(--u0)*1.2 + env(safe-area-inset-bottom)));text-align:center;font-size:.62rem;color:var(--muted)}
 .qr-corner svg{width:clamp(48px,8vh,84px)}
 @media(max-width:700px){.qr-corner{display:none}}
-/* phones: no section name; the dots are centred in what the page count leaves, and the count has a fixed width (set below) so they still never move */
-@media(max-width:520px){.dots .place{display:none}.dots{grid-template-columns:minmax(0,1fr) auto}.dots .row{grid-column:1}.dots .count{grid-column:2}}
+@media(max-width:650px){.dots .place{display:none}.dots{grid-template-columns:minmax(0,1fr) auto}.dots .row{grid-column:1}.dots .controls{grid-column:2}}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{
@@ -108,12 +109,19 @@ ul,ol{margin:0;padding-left:1.3em}li{margin:.15em 0}
   .slide{position:static;overflow:visible;height:auto;page-break-after:always;break-after:page}
   .slide[hidden]{display:block}
   .slide-inner{min-height:0}
-  .dots,.edge,.qr-corner{display:none}
+  .dots,.qr-corner{display:none}
 }
 </style>
 </head>
 <body>
-<nav class="dots" aria-label="Slides"><span class="place"></span><span class="row"></span><span class="count"></span></nav>
+<nav class="dots" aria-label="Slides">
+  <span class="place"></span><span class="row"></span>
+  <span class="controls">
+    <button class="turn turn-prev" type="button" aria-label="Previous slide">‹</button>
+    <span class="count"></span>
+    <button class="turn turn-next" type="button" aria-label="Next slide">›</button>
+  </span>
+</nav>
 <div class="deck">
 
 <section class="slide cover" data-slide="0" data-id="title" data-section="Title">
@@ -148,8 +156,6 @@ ul,ol{margin:0;padding-left:1.3em}li{margin:.15em 0}
 </section>
 
 </div>
-<button class="edge prev" type="button" tabindex="-1" aria-hidden="true"></button>
-<button class="edge next" type="button" tabindex="-1" aria-hidden="true"></button>
 
 <script>
 /* ---- deck machinery (vanilla, ~120 lines). Slides, dots, keys, swipe, hash, screen fit. ---- */
@@ -157,21 +163,29 @@ const slides=[...document.querySelectorAll('.slide[data-slide]')];
 const LAST=slides.length-1;
 const idIndex={};slides.forEach((s,i)=>{if(s.dataset.id)idIndex[s.dataset.id]=i;});
 let current=0;
-const guarded=t=>t instanceof Element&&t.closest('input,button,a,pre,summary,iframe,select,textarea,[contenteditable="true"],[role="slider"],[data-widget],.dots');
+const guarded=t=>t instanceof Element&&t.closest('input,button,a,pre,summary,iframe,audio,video,select,textarea,[contenteditable="true"],[role="slider"],[data-widget],.dots');
 
 /* dots: one per slide, grouped by data-section */
 const nav=document.querySelector('.dots'),row=nav.querySelector('.row'),place=nav.querySelector('.place'),count=nav.querySelector('.count');
+const prevButton=nav.querySelector('.turn-prev'),nextButton=nav.querySelector('.turn-next');
 let group=null,lastSection=null;const dots=[];
 slides.forEach((s,i)=>{
   const sec=s.dataset.section||'';
   if(sec!==lastSection||!group){group=document.createElement('span');group.className='group';group.dataset.section=sec;row.appendChild(group);lastSection=sec;}
   const a=document.createElement('a');a.href='#'+i;a.setAttribute('aria-label',(i+1)+'. '+(s.querySelector('h1,h2')?.textContent.trim()||sec));group.appendChild(a);dots.push(a);
 });
-{const main=slides.filter(s=>!s.hasAttribute('data-appendix')).length,app=slides.length-main;count.style.minWidth=Math.max(2*String(main).length+3,app?2*String(app).length+5:0)+'ch';count.style.textAlign='right';}
+nav.style.setProperty('--count-columns',2*String(slides.length).length+3);
 function renderNav(){
-  dots.forEach((a,i)=>{if(i===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  place.textContent=slides[current].dataset.section||'';
+  dots.forEach((dot,i)=>{if(i===current)dot.setAttribute('aria-current','page');else dot.removeAttribute('aria-current');});
+  const slide=slides[current];
+  const step=+slide.dataset.step||1;
+  place.textContent=slide.dataset.section||'';
   count.textContent=(current+1)+' / '+(LAST+1);
+  prevButton.setAttribute('aria-disabled',String(current===0&&step===1));
+  nextButton.setAttribute('aria-disabled',String(current===LAST&&step===stepsOf(current)));
+  const visible=row.getBoundingClientRect(), active=dots[current].getBoundingClientRect();
+  if(active.left<visible.left)row.scrollLeft+=active.left-visible.left-6;
+  else if(active.right>visible.right)row.scrollLeft+=active.right-visible.right+6;
 }
 
 /* screen fit: scale the current slide so its content fills the stage (desktop only, on load/resize) */
@@ -201,23 +215,25 @@ addEventListener('resize',()=>fitSlide(slides[current]));
 
 function stepsOf(i){return +slides[i].dataset.steps||1;}
 function show(index,writeHash,step){
-  current=Math.max(0,Math.min(LAST,index));
+  const destination=Math.max(0,Math.min(LAST,index));
+  if(destination!==current)slides[current].querySelectorAll('audio,video').forEach(media=>media.pause());
+  current=destination;
   slides.forEach((s,i)=>{s.hidden=i!==current;if(i===current)s.scrollTop=0;});
   if(slides[current].dataset.steps)slides[current].dataset.step=step||1;
   fitSlide(slides[current]);renderNav();
   dispatchEvent(new CustomEvent('deck:change',{detail:{index:current,id:slides[current].dataset.id||''}}));
   if(writeHash&&location.hash!=='#'+current)history.replaceState(null,'','#'+current);
 }
-function next(){const s=slides[current];if(s.dataset.steps&&+s.dataset.step<stepsOf(current)){s.dataset.step=+s.dataset.step+1;return;}if(current<LAST)show(current+1,true);}
-function prev(){const s=slides[current];if(s.dataset.steps&&+s.dataset.step>1){s.dataset.step=+s.dataset.step-1;return;}if(current>0)show(current-1,true,stepsOf(current-1));}
+function next(){const s=slides[current];if(s.dataset.steps&&+s.dataset.step<stepsOf(current)){s.dataset.step=+s.dataset.step+1;renderNav();return;}if(current<LAST)show(current+1,true);}
+function prev(){const s=slides[current];if(s.dataset.steps&&+s.dataset.step>1){s.dataset.step=+s.dataset.step-1;renderNav();return;}if(current>0)show(current-1,true,stepsOf(current-1));}
 const hashIndex=()=>{const h=decodeURIComponent(location.hash.slice(1));if(/^\d+$/.test(h)&&+h<=LAST)return +h;if(h in idIndex)return idIndex[h];return 0;};
 addEventListener('hashchange',()=>show(hashIndex(),false));
-document.querySelector('.edge.prev').addEventListener('click',prev);
-document.querySelector('.edge.next').addEventListener('click',next);
+prevButton.addEventListener('click',prev);
+nextButton.addEventListener('click',next);
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=decodeURIComponent(a.getAttribute('href').slice(1));if(/^\d+$/.test(h)||h in idIndex){e.preventDefault();show(/^\d+$/.test(h)?+h:idIndex[h],true);}});
 addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey)return;
-  if(guarded(e.target)&&!e.target.closest('.dots'))return;
+  if(guarded(e.target)&&(!e.target.closest('.dots')||e.key===' '))return;
   if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
   else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
   else if(e.key==='Home'){e.preventDefault();show(0,true);}
