@@ -1,41 +1,29 @@
 # Verification
 
-A deck is checked on screens, not in the source. Do the whole list for a new deck or a change to shared CSS/JS; for a one-slide edit, check that slide at three widths and rerun the overlap script.
+Match the check to the change. Inspect the affected slide at its intended sizes for a local edit. Check the whole deck after changing shared layout, navigation, or media behavior.
 
-## Automated (`scripts/qa-deck.cjs`)
+## Automated checks for the template
 
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory site &
-DECK_URL=http://127.0.0.1:8000/ node scripts/qa-deck.cjs --shots qa/shots --report qa/report.json
-```
+Start a local server in one terminal.
 
-Per slide and viewport (375×812, 1440×900, 2000×1000, 3440×1440, 1440×900 dark):
+    python3 -m http.server 8000 --bind 127.0.0.1 --directory site
 
-- no page errors, no `console.error`
-- no request leaving the deck's origin (offline guarantee; CDN fonts and scripts fail this)
-- no horizontal overflow; no vertical overflow on desktop sizes
-- content uses ≥ 60% of the height and ≥ 70% of the width on desktop sizes (see layout-and-navigation.md; if one slide fails, fix the shared sizes, not that slide)
-- no figure label touching a line, a fill or another label (`svg-label-overlap.cjs`)
-- the dot row of the top navigation is at the same place on every slide (`nav-stable`)
-- the dot row does not overlap the section name or the page count and stays on screen (`nav-clash`)
-- keyboard, hash deep link and edge click navigation work
+In a second terminal, run the plugin's helper from the project directory where Playwright is installed. Replace the script path with the path to this skill's script. Install Playwright and Chromium when needed.
 
-Needs Playwright (`npm i -D playwright && npx playwright install chromium`, or `PLAYWRIGHT_MODULE=/path/to/node_modules/playwright`).
+    npm install --save-dev playwright
+    npx playwright install chromium
+    DECK_URL=http://127.0.0.1:8000/ node /path/to/qa-deck.cjs --shots qa/shots --report qa/report.json
 
-## By eye (the screenshots from `--shots`)
+The helper checks mobile, desktop, projector, ultrawide, and dark desktop sizes. It reports errors, external requests, overflow, content coverage, SVG label collisions, and navigation stability. It tests keyboard and hash navigation and the template's previous/next buttons. A sparse slide can be appropriate; use the content coverage figures to guide a visual check.
 
-- Line breaks in headings: no single word or two characters dropped to a new line (wrap-control spans `.w`).
-- Figures read at 375px; nothing important is below the fold that a phone user would not scroll to.
-- Dark mode: every figure, formula and photo border follows the palette; nothing is black on black.
-- Each widget: default state is meaningful; presets and reset work; readouts do not shift the layout; keys inside the widget do not change the slide; it stops when you leave the slide.
-- Every link opens the intended page.
+The helper expects the template's slide selectors and numeric hashes. For a different deck engine, use its tests or verify the same behaviors directly. The helper blocks off-origin requests to test offline delivery. For a deck with intentional online embeds, test the actual online behavior and the fallback separately.
 
-## Content
+## Check by eye and by interaction
 
-- Every sentence on a slide comes from the speaker's material; diff the text against the source if in doubt.
-- Mathematical statements unchanged from the source unless the speaker asked.
-- Attribution present for every third-party image; nothing embedded that cannot be redistributed with the deck.
+- **Readability.** Inspect headings, formulas, figures, and captions at the intended screen sizes. Check dark mode and print when relevant.
+- **Controls.** Operate each changed widget with the relevant input methods, including keyboard and touch. Check the default state, reset, stable readouts, and what stops when you leave the slide.
+- **Hit areas.** Click the visible image, caption, or button and then the surrounding empty space. Only the visible target should activate a link or page turn. Check the focus outline and keyboard activation. Repeat at desktop and phone widths across the affected slides after a shared layout change.
+- **Links and media.** Open the intended destination and test embedded playback. When a QR code is present, read the rendered code and compare its destination with the audience URL.
+- **Content.** Compare any changed claims with the source. Keep necessary assumptions, citations, and third-party credits.
 
-## Report
-
-State what was checked and at which sizes, the QA numbers (min usage per viewport, overlaps, errors), and what was not checked (real projector, a specific phone). Local completion and publication are different states; say which one you reached.
+Hand over the artifact or preview, with the checks performed and any material gaps such as an untested projector or media fallback.

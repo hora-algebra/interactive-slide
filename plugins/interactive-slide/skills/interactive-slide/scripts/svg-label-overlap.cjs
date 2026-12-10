@@ -56,7 +56,7 @@ const OVERLAP_FN=`(()=>{
 module.exports={OVERLAP_FN};
 if(require.main===module){
  (async()=>{
-  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+  const {chromium}=require(process.env.PLAYWRIGHT_MODULE || require.resolve('playwright', {paths: [process.cwd(), __dirname]}));
   const url=new URL(process.env.DECK_URL||'http://127.0.0.1:8000/').href;
   const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_EXECUTABLE});
   const page=await browser.newPage({viewport:{width:1440,height:900}});

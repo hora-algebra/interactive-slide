@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Add a self-contained talk-prep skill for planning a presentation.
+- Clarify scope, source fidelity, and display and interaction defaults for interactive-slide.
+- Replace invisible slide-edge actions with visible controls and make the helpers resolve project dependencies.
+
 ## 0.1.2 — 2026-11-19
 
 - Fix the Codex plugin manifest’s skill path.

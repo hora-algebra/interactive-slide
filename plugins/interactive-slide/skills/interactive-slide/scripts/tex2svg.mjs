@@ -12,22 +12,26 @@
 // Text and lines use currentColor, so the SVG inherits the surrounding text color.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
+const dependencyPaths = [process.cwd(), dirname(fileURLToPath(import.meta.url))];
+const loadMathJax = (entry) => require(require.resolve(entry, {paths: dependencyPaths}));
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
 const readJSON = (p) => JSON.parse(readFileSync(p, 'utf8'));
 let mj;
 try {
   mj = {
-    mathjax: require('mathjax-full/js/mathjax.js').mathjax,
-    TeX: require('mathjax-full/js/input/tex.js').TeX,
-    SVG: require('mathjax-full/js/output/svg.js').SVG,
-    liteAdaptor: require('mathjax-full/js/adaptors/liteAdaptor.js').liteAdaptor,
-    RegisterHTMLHandler: require('mathjax-full/js/handlers/html.js').RegisterHTMLHandler,
-    AllPackages: require('mathjax-full/js/input/tex/AllPackages.js').AllPackages,
+    mathjax: loadMathJax('mathjax-full/js/mathjax.js').mathjax,
+    TeX: loadMathJax('mathjax-full/js/input/tex.js').TeX,
+    SVG: loadMathJax('mathjax-full/js/output/svg.js').SVG,
+    liteAdaptor: loadMathJax('mathjax-full/js/adaptors/liteAdaptor.js').liteAdaptor,
+    RegisterHTMLHandler: loadMathJax('mathjax-full/js/handlers/html.js').RegisterHTMLHandler,
+    AllPackages: loadMathJax('mathjax-full/js/input/tex/AllPackages.js').AllPackages,
   };
 } catch (e) {
-  console.error('mathjax-full is not installed here. Run: npm i mathjax-full@3   (in the directory you build from)');
+  console.error('Cannot load the MathJax 3 helper dependencies. Run "npm install mathjax-full@3" in the project, then run the helper from that directory.');
   process.exit(2);
 }
 const macros = opt('--macros') ? readJSON(opt('--macros')) : {};
